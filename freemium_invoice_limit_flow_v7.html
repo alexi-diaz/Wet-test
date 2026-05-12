@@ -1,0 +1,347 @@
+
+<style>
+  :root {
+    --qb-primary: #003E31;
+    --qb-accent: #006A56;
+    --qb-positive: #00892E;
+    --qb-attention: #BA6025;
+    --qb-text-primary: #21262A;
+    --qb-text-secondary: #4C555B;
+    --qb-text-tertiary: #859299;
+    --qb-bg-primary: #FFFFFF;
+    --qb-bg-secondary: #F8FAFB;
+    --qb-bg-tertiary: #F0F4F6;
+    --qb-border: #E2E9ED;
+    --qb-shadow-xl: 0px 8px 24px rgba(0,0,0,0.20);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #e8edf0; }
+
+  .scene-wrapper { display: flex; flex-direction: column; align-items: center; padding: 16px 0 32px; gap: 12px; }
+  .scene-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--qb-text-secondary); text-align: center; }
+
+  .phone { width: 320px; background: var(--qb-bg-primary); border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,0.18); position: relative; display: none; }
+  .phone.active { display: block; }
+
+  .status-bar { background: var(--qb-bg-primary); padding: 12px 20px 6px; display: flex; justify-content: space-between; align-items: center; }
+  .status-bar .time { font-size: 13px; font-weight: 600; color: var(--qb-text-primary); }
+
+  .nav-bar { padding: 8px 16px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 0.5px solid var(--qb-border); background: var(--qb-bg-primary); }
+  .nav-title { font-size: 16px; font-weight: 600; color: var(--qb-text-primary); text-align: center; flex: 1; }
+  .nav-action { font-size: 14px; color: var(--qb-accent); font-weight: 400; min-width: 52px; }
+  .nav-action.right { text-align: right; }
+
+  .tab-bar { display: flex; border-bottom: 0.5px solid var(--qb-border); background: var(--qb-bg-primary); }
+  .tab-item { flex: 1; text-align: center; font-size: 12px; font-weight: 500; color: var(--qb-text-tertiary); padding: 10px 4px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .tab-item.active { color: var(--qb-accent); border-bottom: 2px solid var(--qb-positive); margin-bottom: -0.5px; }
+
+  .screen-body { background: var(--qb-bg-tertiary); min-height: 520px; padding: 12px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+
+  .inline-banner { border-radius: 8px; padding: 11px 12px; display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.4; }
+  .inline-banner.info { background: #EBF4FF; border: 1px solid #B5D4F4; color: #0C447C; }
+  .inline-banner.warning { background: #FFF6EE; border: 1px solid #F5D4B0; color: #7A3F12; }
+  .inline-banner .banner-text strong { font-weight: 600; display: block; margin-bottom: 2px; }
+  .inline-banner .banner-link { font-weight: 600; text-decoration: underline; cursor: pointer; display: inline-block; margin-top: 4px; }
+
+  .form-card { background: var(--qb-bg-primary); border-radius: 12px; border: 0.5px solid var(--qb-border); padding: 16px 14px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; color: var(--qb-text-primary); }
+  .form-card .add-icon { width: 28px; height: 28px; border-radius: 50%; background: var(--qb-positive); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 20px; font-weight: 300; line-height: 1; }
+
+  .accordion-card { background: var(--qb-bg-primary); border-radius: 12px; border: 0.5px solid var(--qb-border); overflow: hidden; }
+  .accordion-header { padding: 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 0.5px solid var(--qb-border); }
+  .accordion-header span { font-size: 14px; color: var(--qb-text-secondary); }
+  .accordion-body { padding: 14px; }
+  .accordion-body .due-date { font-size: 16px; font-weight: 700; color: var(--qb-text-primary); margin-bottom: 4px; }
+  .accordion-body .meta { font-size: 13px; color: var(--qb-text-secondary); line-height: 1.6; }
+
+  .invoice-card { background: var(--qb-bg-primary); border-radius: 12px; border: 0.5px solid var(--qb-border); padding: 14px; }
+  .invoice-meta { font-size: 11px; color: var(--qb-text-tertiary); margin-bottom: 4px; }
+  .invoice-row { display: flex; justify-content: space-between; align-items: center; }
+  .invoice-name { font-size: 15px; font-weight: 600; color: var(--qb-text-primary); }
+  .invoice-amount { font-size: 15px; font-weight: 600; color: var(--qb-text-primary); }
+  .status-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; margin-top: 6px; padding: 3px 8px; border-radius: 6px; }
+  .status-chip.deposited { background: #E6F5EC; color: #005C1F; }
+  .status-chip.sent { background: #E6F0FB; color: #0C447C; }
+
+  .primary-btn { background: var(--qb-positive); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; padding: 14px; cursor: pointer; }
+  .secondary-btn { background: transparent; color: var(--qb-text-secondary); border: 1px solid var(--qb-border); border-radius: 10px; font-size: 15px; font-weight: 400; padding: 14px; cursor: pointer; }
+  .primary-btn-dark { background: var(--qb-primary); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; padding: 14px; width: 100%; cursor: pointer; }
+
+  .bottom-btns { padding: 10px 12px 28px; background: var(--qb-bg-primary); border-top: 0.5px solid var(--qb-border); display: flex; gap: 8px; }
+  .home-indicator { width: 120px; height: 4px; background: var(--qb-text-primary); border-radius: 2px; margin: 6px auto 0; opacity: 0.15; }
+
+  /* FAB — positioned on .phone, not .screen-body, so it's never clipped by overlays */
+  .fab {
+    position: absolute;
+    bottom: 36px;
+    right: 16px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #00892E;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    flex-shrink: 0;
+  }
+
+  .data-notice { background: #EAF5EE; border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: #1B4D2A; line-height: 1.4; margin-bottom: 14px; }
+  .sheet-handle { width: 36px; height: 4px; background: var(--qb-border); border-radius: 2px; margin: 10px auto 16px; }
+  .sheet-icon-wrap { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; background: #FDEAEA; color: #A32D2D; font-size: 22px; }
+  .sheet-title { font-size: 18px; font-weight: 700; color: var(--qb-text-primary); text-align: center; margin-bottom: 6px; line-height: 1.3; }
+  .sheet-subtitle { font-size: 14px; color: var(--qb-text-secondary); text-align: center; margin-bottom: 20px; line-height: 1.5; }
+  .sheet-subtitle strong { color: var(--qb-text-primary); font-weight: 600; }
+
+  .plan-card { border-radius: 12px; border: 1.5px solid var(--qb-border); padding: 14px; margin-bottom: 10px; position: relative; background: var(--qb-bg-primary); }
+  .plan-card.recommended { border-color: var(--qb-positive); }
+  .recommended-badge { position: absolute; top: -1px; right: 12px; background: var(--qb-positive); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 0 0 6px 6px; }
+  .plan-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .plan-name { font-size: 15px; font-weight: 700; color: var(--qb-text-primary); }
+  .plan-desc { font-size: 12px; color: var(--qb-text-secondary); margin-top: 1px; }
+  .plan-price .price-main { font-size: 17px; font-weight: 700; color: var(--qb-text-primary); }
+  .plan-price .price-orig { font-size: 12px; color: var(--qb-text-tertiary); text-decoration: line-through; text-align: right; }
+  .plan-price .price-sub { font-size: 11px; color: var(--qb-text-tertiary); text-align: right; }
+  .plan-features { list-style: none; padding: 0; }
+  .plan-features li { font-size: 12px; color: var(--qb-text-secondary); padding-left: 16px; position: relative; margin-bottom: 3px; }
+  .plan-features li::before { content: '✓'; color: var(--qb-positive); position: absolute; left: 0; }
+  .dismiss-link { text-align: center; font-size: 13px; color: var(--qb-text-tertiary); margin-top: 12px; cursor: pointer; padding: 8px; }
+
+  .step-nav { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 8px 0 0; max-width: 340px; }
+  .step-btn { padding: 6px 11px; border-radius: 20px; border: 1.5px solid var(--qb-border); font-size: 11px; font-weight: 500; cursor: pointer; background: var(--qb-bg-primary); color: var(--qb-text-secondary); }
+  .step-btn.active { background: var(--qb-primary); border-color: var(--qb-primary); color: #fff; }
+</style>
+
+<div class="scene-wrapper">
+  <div class="step-nav">
+    <button class="step-btn active" onclick="showScene(0)">1 · Normal</button>
+    <button class="step-btn" onclick="showScene(1)">2 · Soft warning</button>
+    <button class="step-btn" onclick="showScene(2)">3 · Limit reached</button>
+    <button class="step-btn" onclick="showScene(3)">4 · Hard block</button>
+    <button class="step-btn" onclick="showScene(4)">5 · Upgrade</button>
+  </div>
+  <div class="scene-label" id="scene-label">State 1 — Invoice list, informational banner</div>
+
+  <!-- SCENE 0: Normal -->
+  <div class="phone active" id="scene-0">
+    <div class="status-bar"><span class="time">11:32</span></div>
+    <div class="nav-bar"><span class="nav-action"></span><span class="nav-title">Sales</span><span class="nav-action right">?</span></div>
+    <div class="tab-bar">
+      <div class="tab-item">Estimates</div><div class="tab-item active">Invoices</div><div class="tab-item">Pay links</div>
+    </div>
+    <div class="screen-body">
+      <div class="inline-banner info">
+        <span style="flex-shrink:0;margin-top:1px;">ℹ️</span>
+        <div class="banner-text">
+          <strong>1 of 2 free invoices used</strong>
+          Your Free plan includes 2 invoices per month. Resets Jun 1.
+          <span class="banner-link" onclick="showScene(4)" style="color:#0C447C;">See upgrade options</span>
+        </div>
+      </div>
+      <div class="invoice-card">
+        <div class="invoice-meta">Invoice 1001 · 5/6/2026</div>
+        <div class="invoice-row"><span class="invoice-name">Sanrio</span><span class="invoice-amount">$0.00</span></div>
+        <span class="status-chip deposited">✓ Deposited</span>
+      </div>
+      <div style="text-align:center;padding:60px 16px 0;">
+        <p style="font-size:14px;color:var(--qb-text-tertiary);">Create your next invoice</p>
+      </div>
+    </div>
+    <button class="fab" onclick="showScene(1)" aria-label="Create invoice">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="13" y1="3" x2="13" y2="23" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        <line x1="3" y1="13" x2="23" y2="13" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- SCENE 1: Soft warning form -->
+  <div class="phone" id="scene-1">
+    <div class="status-bar"><span class="time">11:32</span></div>
+    <div class="nav-bar">
+      <span class="nav-action" style="cursor:pointer;" onclick="showScene(0)">Cancel</span>
+      <span class="nav-title">Invoice 1002</span>
+      <span class="nav-action right">Preview</span>
+    </div>
+    <div class="screen-body">
+      <div class="inline-banner warning">
+        <span style="flex-shrink:0;margin-top:1px;">⚠️</span>
+        <div class="banner-text">
+          <strong>This is your last free invoice</strong>
+          You've used 1 of 2 this month. After sending, you'll reach your limit until Jun 1.
+        </div>
+      </div>
+      <div class="form-card"><div class="add-icon">+</div>Add customer</div>
+      <div class="form-card"><div class="add-icon">+</div>Add product or service</div>
+      <div class="accordion-card">
+        <div class="accordion-header"><span>Invoice details</span><span>∧</span></div>
+        <div class="accordion-body">
+          <div class="due-date">Due Jun 11, 2026</div>
+          <div class="meta">Invoice date May 12, 2026<br>Invoice 1002</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-btns">
+      <button class="secondary-btn" style="width:38%">Save</button>
+      <button class="primary-btn" style="width:62%;font-size:14px;" onclick="showScene(2)">Review and send</button>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+
+  <!-- SCENE 2: Limit reached list -->
+  <div class="phone" id="scene-2">
+    <div class="status-bar"><span class="time">11:34</span></div>
+    <div class="nav-bar"><span class="nav-action"></span><span class="nav-title">Sales</span><span class="nav-action right">?</span></div>
+    <div class="tab-bar">
+      <div class="tab-item">Estimates</div><div class="tab-item active">Invoices</div><div class="tab-item">Pay links</div>
+    </div>
+    <div class="screen-body">
+      <div class="inline-banner warning">
+        <span style="flex-shrink:0;margin-top:1px;">⚠️</span>
+        <div class="banner-text">
+          <strong>You've reached your invoice limit</strong>
+          You've sent 2 of 2 free invoices this month. Upgrade to keep invoicing, or wait until Jun 1.
+          <span class="banner-link" onclick="showScene(3)" style="color:#7A3F12;">Upgrade now</span>
+        </div>
+      </div>
+      <div class="invoice-card">
+        <div class="invoice-meta">Invoice 1001 · 5/6/2026</div>
+        <div class="invoice-row"><span class="invoice-name">Sanrio</span><span class="invoice-amount">$0.00</span></div>
+        <span class="status-chip deposited">✓ Deposited</span>
+      </div>
+      <div class="invoice-card">
+        <div class="invoice-meta">Invoice 1002 · 5/12/2026</div>
+        <div class="invoice-row"><span class="invoice-name">Korilakkuma</span><span class="invoice-amount">$240.00</span></div>
+        <span class="status-chip sent">→ Sent</span>
+      </div>
+    </div>
+    <!-- FAB on .phone, above all screen content, z-index 20 -->
+    <button class="fab" onclick="showScene(3)" aria-label="Create invoice">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="13" y1="3" x2="13" y2="23" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        <line x1="3" y1="13" x2="23" y2="13" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- SCENE 3: Hard block bottom sheet — FAB on .phone so it's above the scrim -->
+  <div class="phone" id="scene-3">
+    <div class="status-bar"><span class="time">11:34</span></div>
+    <div class="nav-bar"><span class="nav-action"></span><span class="nav-title">Sales</span><span class="nav-action right">?</span></div>
+    <div class="tab-bar">
+      <div class="tab-item">Estimates</div><div class="tab-item active">Invoices</div><div class="tab-item">Pay links</div>
+    </div>
+    <!-- Dimmed content layer -->
+    <div style="position:relative;background:var(--qb-bg-tertiary);min-height:520px;">
+      <div style="padding:12px;display:flex;flex-direction:column;gap:10px;opacity:0.3;pointer-events:none;">
+        <div class="inline-banner warning">
+          <span style="flex-shrink:0;margin-top:1px;">⚠️</span>
+          <div class="banner-text"><strong>You've reached your invoice limit</strong></div>
+        </div>
+        <div class="invoice-card">
+          <div class="invoice-meta">Invoice 1001 · 5/6/2026</div>
+          <div class="invoice-row"><span class="invoice-name">Sanrio</span><span class="invoice-amount">$0.00</span></div>
+          <span class="status-chip deposited">✓ Deposited</span>
+        </div>
+        <div class="invoice-card">
+          <div class="invoice-meta">Invoice 1002 · 5/12/2026</div>
+          <div class="invoice-row"><span class="invoice-name">Korilakkuma</span><span class="invoice-amount">$240.00</span></div>
+          <span class="status-chip sent">→ Sent</span>
+        </div>
+      </div>
+      <!-- Scrim + bottom sheet, pointer-events only on sheet -->
+      <div style="position:absolute;inset:0;background:rgba(248,250,251,0.65);display:flex;align-items:flex-end;pointer-events:none;">
+        <div style="width:100%;background:var(--qb-bg-primary);border-radius:20px 20px 0 0;padding:0 16px 24px;box-shadow:var(--qb-shadow-xl);pointer-events:all;">
+          <div class="sheet-handle"></div>
+          <div class="sheet-icon-wrap">🔒</div>
+          <div class="sheet-title">You've used all your free invoices</div>
+          <div class="sheet-subtitle">You've sent <strong>2 of 2</strong> invoices this month. Upgrade to keep invoicing without interruption.</div>
+          <div class="data-notice">
+            <span style="flex-shrink:0;">🛡️</span>
+            <span>All your data — customers, invoices, transactions — carries over when you upgrade. Nothing is lost.</span>
+          </div>
+          <button class="primary-btn-dark" onclick="showScene(4)" style="margin-bottom:8px;">See upgrade options</button>
+          <button class="secondary-btn" style="width:100%;" onclick="showScene(2)">Not now — wait until Jun 1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Upgrade plan picker -->
+  <div class="phone" id="scene-4">
+    <div class="status-bar"><span class="time">11:35</span></div>
+    <div class="nav-bar">
+      <span class="nav-action" style="cursor:pointer;" onclick="showScene(3)">← Back</span>
+      <span class="nav-title">Choose a plan</span>
+      <span class="nav-action right"></span>
+    </div>
+    <div class="screen-body" style="overflow-y:auto;max-height:560px;">
+      <div style="font-size:13px;color:var(--qb-text-secondary);text-align:center;padding:2px 8px 8px;line-height:1.5;">Unlimited invoicing — plus more to grow your business.</div>
+      <div class="data-notice">
+        <span style="flex-shrink:0;">🛡️</span>
+        <span><strong>Your data is safe.</strong> Customers, invoices, and transactions all carry over.</span>
+      </div>
+      <div class="plan-card recommended">
+        <div class="recommended-badge">Recommended</div>
+        <div class="plan-row">
+          <div><div class="plan-name">Lite</div><div class="plan-desc">For solo self-employed</div></div>
+          <div class="plan-price">
+            <div class="price-orig">$20/mo</div>
+            <div class="price-main">$5<span style="font-size:12px;font-weight:500">/mo</span></div>
+            <div class="price-sub">for 3 months</div>
+          </div>
+        </div>
+        <ul class="plan-features">
+          <li>Unlimited invoices & estimates</li>
+          <li>Receipt capture & mileage tracking</li>
+          <li>Expert tax guidance</li>
+          <li>Up to 3 contractors</li>
+        </ul>
+        <button class="primary-btn-dark" style="margin-top:12px;font-size:14px;padding:12px;">Start for $5/mo</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-row">
+          <div><div class="plan-name">Simple Start</div><div class="plan-desc">For growing businesses</div></div>
+          <div class="plan-price">
+            <div class="price-orig">$38/mo</div>
+            <div class="price-main">$10<span style="font-size:12px;font-weight:500">/mo</span></div>
+            <div class="price-sub">for 3 months</div>
+          </div>
+        </div>
+        <ul class="plan-features">
+          <li>Everything in Lite, plus:</li>
+          <li>Recurring invoices</li>
+          <li>More reports & cash flow history</li>
+          <li>Unlimited contractors</li>
+          <li>Accountant access</li>
+        </ul>
+        <button class="secondary-btn" style="width:100%;margin-top:12px;font-size:14px;padding:12px;">Choose Simple Start</button>
+      </div>
+      <div class="dismiss-link" onclick="showScene(2)">Not now — I'll wait until Jun 1</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const scenes = ['scene-0','scene-1','scene-2','scene-3','scene-4'];
+  const labels = [
+    'State 1 — Invoice list, informational banner',
+    'State 2 — Soft warning on 2nd invoice form',
+    'State 3 — Invoice list, limit reached banner',
+    'State 4 — Hard block bottom sheet',
+    'State 5 — Upgrade plan picker'
+  ];
+  function showScene(n) {
+    scenes.forEach((id,i) => {
+      document.getElementById(id).classList.toggle('active', i===n);
+      document.querySelectorAll('.step-btn')[i].classList.toggle('active', i===n);
+    });
+    document.getElementById('scene-label').textContent = labels[n];
+  }
+</script>
